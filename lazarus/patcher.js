@@ -56,7 +56,9 @@ function locate(text, find) {
     }
     if (hits.length === 1) {
       const start = tl.slice(0, hits[0]).reduce((a, l) => a + l.length + 1, 0);
-      const len = tl.slice(hits[0], hits[0] + lines.length).reduce((a, l) => a + l.length + 1, 0) - 1;
+      let len = tl.slice(hits[0], hits[0] + lines.length).reduce((a, l) => a + l.length + 1, 0) - 1;
+      // `lines` drops the newline that ends `find`; consume it here so the replacement does not add a blank line.
+      if (find.endsWith('\n') && text[start + len] === '\n') len++;
       return { start, len };
     }
     if (hits.length > 1) return { error: `"find" text occurs ${hits.length} times ignoring whitespace (must be unique)` };
