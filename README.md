@@ -16,6 +16,8 @@ node lazarus/index.js       # war room → http://localhost:7010
 No key? It runs in **RECORDED** mode (pre-recorded model outputs, clearly labelled in the UI). With a key it runs **LIVE** against Nexus Auto (`model: "auto"` on the Fireworks OpenAI-compatible endpoint).
 Port 7000 is avoided on purpose: macOS AirPlay Receiver owns it.
 
+Share it from a laptop: `cloudflared tunnel --url http://localhost:7001` (shop) then `LAZARUS_SHOP_URL=<that url>/ node lazarus/index.js` and `cloudflared tunnel --url http://localhost:7010` (war room).
+
 Checks: `npm test` (15 app tests) · `npm run selftest` (all 4 incidents + reset + rollback, end to end).
 
 ## The four incidents (not "press a button, app crashes")

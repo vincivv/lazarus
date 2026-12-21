@@ -110,7 +110,7 @@ async function handle(req, res) {
   if (p === '/api/state' && req.method === 'GET') return json(res, 200, snapshotPayload());
   if (p === '/api/commits' && req.method === 'GET') return json(res, 200, sup.commits(50));
   if (p === '/api/config' && req.method === 'GET') {
-    return json(res, 200, { mode: healer.getMode(), model: cfg.LLM_MODEL, modelEscalate: cfg.LLM_MODEL_ESCALATE, baseUrl: cfg.LLM_BASE_URL, hasApiKey: !!cfg.FIREWORKS_API_KEY, ports: { api: cfg.PORT_API, frontDoor: cfg.PORT_PROXY, blue: cfg.PORT_BLUE, green: cfg.PORT_GREEN, candidate: cfg.PORT_CANDIDATE, paygate: cfg.PORT_PAYGATE }, shopUrl: `http://localhost:${cfg.PORT_PROXY}/`, watchMs: cfg.WATCH_MS, paygateMode: paygate.getMode() });
+    return json(res, 200, { mode: healer.getMode(), model: cfg.LLM_MODEL, modelEscalate: cfg.LLM_MODEL_ESCALATE, baseUrl: cfg.LLM_BASE_URL, hasApiKey: !!cfg.FIREWORKS_API_KEY, ports: { api: cfg.PORT_API, frontDoor: cfg.PORT_PROXY, blue: cfg.PORT_BLUE, green: cfg.PORT_GREEN, candidate: cfg.PORT_CANDIDATE, paygate: cfg.PORT_PAYGATE }, shopUrl: process.env.LAZARUS_SHOP_URL || `http://localhost:${cfg.PORT_PROXY}/`, watchMs: cfg.WATCH_MS, paygateMode: paygate.getMode() });
   }
   let m;
   if ((m = p.match(/^\/api\/attack\/([a-z]+)(\/stop)?$/)) && req.method === 'POST') {
