@@ -126,7 +126,7 @@
     if (clockEl.textContent !== txt) clockEl.textContent = txt; if (clockS.textContent !== sub) clockS.textContent = sub; clockEl.classList.toggle('run', run);
     updatePipeTimers();
   }, 100);
-  function updateStats() { const m = S.stats.avgMttrMs / 1000; nMttr.set(m); hMttr.set(m); hHealed.set(S.stats.incidentsResolved); $('hero-mttr-sub').textContent = m ? 'humans: ~47 min · ' + Math.round(HUMAN_MS / S.stats.avgMttrMs) + '× faster' : 'humans: ~47 min'; }
+  function updateStats() { const m = S.stats.avgMttrMs / 1000; nMttr.set(m); hMttr.set(m); hHealed.set(S.stats.incidentsResolved); $('hero-mttr-sub').textContent = m ? 'assumed human baseline: 47 min · ' + Math.round(HUMAN_MS / S.stats.avgMttrMs) + '× faster' : 'assumed human baseline: 47 min'; }
   ['snapshot', 'incident.resolved', 'reset'].forEach(t => LZ.on(t, updateStats));
 
   /* =============== PIPELINE =============== */
