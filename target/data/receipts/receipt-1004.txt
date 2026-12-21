@@ -1,0 +1,17 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1004
+Date:      2026-11-04 12:21 UTC
+Customer:  Jonas Weber
+Payment:   card ending 8223
+
+ 2 x Pocket Bluetooth Speaker         $118.00
+ 1 x Everyday Slip-on Shoes            $69.00
+ 1 x Cast Iron Skillet                 $38.00
+
+Subtotal                               $225.00
+Shipping                                 $0.00
+Tax                                     $19.13
+TOTAL                                  $244.13
+
+Thank you for shopping at Northwind.

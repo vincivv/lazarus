@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1016
+Date:      2026-11-20 15:45 UTC
+Customer:  Sam Okafor
+Payment:   card ending 2567
+
+ 2 x Pocket Bluetooth Speaker         $118.00
+ 1 x Insulated Water Bottle            $28.00
+
+Subtotal                               $146.00
+Shipping                                 $0.00
+Tax                                     $12.41
+TOTAL                                  $158.41
+
+Thank you for shopping at Northwind.

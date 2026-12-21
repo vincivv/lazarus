@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1001
+Date:      2026-11-01 09:00 UTC
+Customer:  Maya Chen
+Payment:   card ending 5762
+
+ 2 x Power Bank 20000 mAh              $98.00
+ 2 x Smart Kettle                     $118.00
+
+Subtotal                               $216.00
+Shipping                                 $0.00
+Tax                                     $18.36
+TOTAL                                  $234.36
+
+Thank you for shopping at Northwind.

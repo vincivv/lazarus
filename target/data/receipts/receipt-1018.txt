@@ -1,0 +1,15 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1018
+Date:      2026-11-23 17:59 UTC
+Customer:  Diego Santos
+Payment:   card ending 6183
+
+ 1 x Smart Kettle                      $59.00
+
+Subtotal                                $59.00
+Shipping                                 $6.99
+Tax                                      $5.02
+TOTAL                                   $71.01
+
+Thank you for shopping at Northwind.

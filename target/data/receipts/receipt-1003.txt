@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1003
+Date:      2026-11-03 11:14 UTC
+Customer:  Priya Nair
+Payment:   card ending 8285
+
+ 1 x Aurora Wireless Headphones       $129.00
+ 2 x Insulated Water Bottle            $56.00
+
+Subtotal                               $185.00
+Shipping                                 $0.00
+Tax                                     $15.73
+TOTAL                                  $200.73
+
+Thank you for shopping at Northwind.

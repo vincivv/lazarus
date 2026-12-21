@@ -1,0 +1,15 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1005
+Date:      2026-11-06 13:28 UTC
+Customer:  Aiko Tanaka
+Payment:   card ending 7648
+
+ 2 x Aurora Wireless Headphones       $258.00
+
+Subtotal                               $258.00
+Shipping                                 $0.00
+Tax                                     $21.93
+TOTAL                                  $279.93
+
+Thank you for shopping at Northwind.

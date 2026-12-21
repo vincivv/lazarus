@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1020
+Date:      2026-11-25 10:13 UTC
+Customer:  Ravi Menon
+Payment:   card ending 8008
+
+ 2 x Canvas Low-Top Sneakers          $108.00
+ 2 x Mechanical Keyboard              $238.00
+
+Subtotal                               $346.00
+Shipping                                 $0.00
+Tax                                     $29.41
+TOTAL                                  $375.41
+
+Thank you for shopping at Northwind.

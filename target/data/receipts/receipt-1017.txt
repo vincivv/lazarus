@@ -1,0 +1,17 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1017
+Date:      2026-11-21 16:52 UTC
+Customer:  Lena Petrova
+Payment:   card ending 4789
+
+ 1 x MagSafe Wireless Pad              $29.00
+ 2 x Waterproof Hiking Boots          $298.00
+ 1 x Red Trail Running Shoes           $99.00
+
+Subtotal                               $426.00
+Shipping                                 $0.00
+Tax                                     $36.21
+TOTAL                                  $462.21
+
+Thank you for shopping at Northwind.

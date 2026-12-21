@@ -1,0 +1,15 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1012
+Date:      2026-11-15 11:17 UTC
+Customer:  Tom Alvarez
+Payment:   card ending 6557
+
+ 2 x Pour-over Coffee Set              $92.00
+
+Subtotal                                $92.00
+Shipping                                 $0.00
+Tax                                      $7.82
+TOTAL                                   $99.82
+
+Thank you for shopping at Northwind.

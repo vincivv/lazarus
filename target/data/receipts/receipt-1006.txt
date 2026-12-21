@@ -1,0 +1,17 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1006
+Date:      2026-11-07 14:35 UTC
+Customer:  Sam Okafor
+Payment:   card ending 6929
+
+ 2 x Compact 2-Person Tent            $378.00
+ 1 x Trail Backpack 30L                $89.00
+ 1 x Red Trail Running Shoes           $99.00
+
+Subtotal                               $566.00
+Shipping                                 $0.00
+Tax                                     $48.11
+TOTAL                                  $614.11
+
+Thank you for shopping at Northwind.

@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1011
+Date:      2026-11-14 10:10 UTC
+Customer:  Maya Chen
+Payment:   card ending 2820
+
+ 1 x Power Bank 20000 mAh              $49.00
+ 2 x Pocket Bluetooth Speaker         $118.00
+
+Subtotal                               $167.00
+Shipping                                 $0.00
+Tax                                     $14.20
+TOTAL                                  $181.20
+
+Thank you for shopping at Northwind.

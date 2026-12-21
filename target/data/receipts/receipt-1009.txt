@@ -1,0 +1,15 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1009
+Date:      2026-11-11 17:56 UTC
+Customer:  Hannah Cole
+Payment:   card ending 4179
+
+ 2 x Pour-over Coffee Set              $92.00
+
+Subtotal                                $92.00
+Shipping                                 $0.00
+Tax                                      $7.82
+TOTAL                                   $99.82
+
+Thank you for shopping at Northwind.

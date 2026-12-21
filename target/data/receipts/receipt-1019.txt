@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1019
+Date:      2026-11-24 09:06 UTC
+Customer:  Hannah Cole
+Payment:   card ending 3040
+
+ 2 x Cast Iron Skillet                 $76.00
+ 1 x Smart Kettle                      $59.00
+
+Subtotal                               $135.00
+Shipping                                 $0.00
+Tax                                     $11.48
+TOTAL                                  $146.48
+
+Thank you for shopping at Northwind.

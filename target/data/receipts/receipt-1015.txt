@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1015
+Date:      2026-11-19 14:38 UTC
+Customer:  Aiko Tanaka
+Payment:   card ending 3544
+
+ 1 x Mechanical Keyboard              $119.00
+ 2 x Power Bank 20000 mAh              $98.00
+
+Subtotal                               $217.00
+Shipping                                 $0.00
+Tax                                     $18.45
+TOTAL                                  $235.45
+
+Thank you for shopping at Northwind.

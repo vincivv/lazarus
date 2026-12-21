@@ -1,0 +1,15 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1007
+Date:      2026-11-08 15:42 UTC
+Customer:  Lena Petrova
+Payment:   card ending 6022
+
+ 2 x Power Bank 20000 mAh              $98.00
+
+Subtotal                                $98.00
+Shipping                                 $0.00
+Tax                                      $8.33
+TOTAL                                  $106.33
+
+Thank you for shopping at Northwind.

@@ -1,0 +1,16 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1014
+Date:      2026-11-17 13:31 UTC
+Customer:  Jonas Weber
+Payment:   card ending 4888
+
+ 1 x Aurora Wireless Headphones       $129.00
+ 2 x Camp Lantern                      $64.00
+
+Subtotal                               $193.00
+Shipping                                 $0.00
+Tax                                     $16.41
+TOTAL                                  $209.41
+
+Thank you for shopping at Northwind.

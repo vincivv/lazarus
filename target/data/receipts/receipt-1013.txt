@@ -1,0 +1,17 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1013
+Date:      2026-11-16 12:24 UTC
+Customer:  Priya Nair
+Payment:   card ending 2728
+
+ 1 x 65W GaN Charger                   $39.00
+ 2 x Canvas Low-Top Sneakers          $108.00
+ 1 x Insulated Water Bottle            $28.00
+
+Subtotal                               $175.00
+Shipping                                 $0.00
+Tax                                     $14.88
+TOTAL                                  $189.88
+
+Thank you for shopping at Northwind.

@@ -1,0 +1,17 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1010
+Date:      2026-11-12 09:03 UTC
+Customer:  Ravi Menon
+Payment:   card ending 5725
+
+ 1 x Aluminium Laptop Stand            $35.00
+ 1 x Ergonomic Mouse                   $49.00
+ 2 x Studio Earbuds Pro               $178.00
+
+Subtotal                               $262.00
+Shipping                                 $0.00
+Tax                                     $22.27
+TOTAL                                  $284.27
+
+Thank you for shopping at Northwind.

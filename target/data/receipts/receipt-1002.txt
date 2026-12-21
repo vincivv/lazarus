@@ -1,0 +1,17 @@
+NORTHWIND CHECKOUT - RECEIPT
+============================
+Order:     NW-1002
+Date:      2026-11-02 10:07 UTC
+Customer:  Tom Alvarez
+Payment:   card ending 1531
+
+ 1 x Cast Iron Skillet                 $38.00
+ 1 x Smart Kettle                      $59.00
+ 2 x USB-C Cable 2m                    $28.00
+
+Subtotal                               $125.00
+Shipping                                 $0.00
+Tax                                     $10.63
+TOTAL                                  $135.63
+
+Thank you for shopping at Northwind.
