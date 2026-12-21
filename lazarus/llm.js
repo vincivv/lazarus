@@ -20,7 +20,7 @@ async function streamOnce({ model, messages, onDelta, signal, firstByteTimeoutMs
     const res = await fetch(`${cfg.LLM_BASE_URL}/chat/completions`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'text/event-stream', authorization: `Bearer ${cfg.FIREWORKS_API_KEY}` },
-      body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true }, temperature: 0.2, max_tokens: 8192 }),
+      body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true }, temperature: 0.2, max_tokens: 24000 }),
       signal: ctl.signal,
     });
     if (!res.ok) {
