@@ -16,7 +16,7 @@ body.phase-degraded{ --accent: var(--amber);  --accent-rgb: 255,176,32; }
 body.phase-healed  { --accent: var(--green);  --accent-rgb: 53,242,161; }
 
 * { box-sizing: border-box; }
-html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; scroll-snap-type: y proximity; }
+html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; }
 html, body { margin: 0; }
 body { color: var(--text); font: 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; min-height: 100vh; }
 button, input { font: inherit; color: inherit; }

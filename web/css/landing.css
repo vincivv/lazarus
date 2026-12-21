@@ -1,6 +1,7 @@
 /* LAZARUS — landing sections */
-.sec { min-height: 100vh; scroll-snap-align: start; position: relative; }
-.sec-inner { max-width: 1240px; margin: 0 auto; padding: calc(var(--nav-h) + 56px) 40px 60px; }
+.sec { position: relative; }
+.hero { min-height: 100vh; }
+.sec-inner { max-width: 1240px; margin: 0 auto; padding: calc(var(--nav-h) + 40px) 40px 40px; }
 .sec-eyebrow { font: 700 11px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; transition: color .5s; }
 .sec-title { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 44px; font-weight: 800; }
 .sec-title em { font-style: normal; background: linear-gradient(90deg, var(--green), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
