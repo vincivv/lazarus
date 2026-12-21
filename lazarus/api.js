@@ -68,9 +68,21 @@ async function doReset() {
   return resetting;
 }
 
+// Polling fallback for networks/tunnels that buffer SSE: GET /api/poll?since=<id> (-1 = full hydrate)
+const ring = [];
+bus.on((e) => { ring.push(e); if (ring.length > 900) ring.shift(); });
+function poll(res, since) {
+  let events, last = ring.length ? ring[ring.length - 1].id : 0;
+  if (since < 0) events = [{ id: 0, t: Date.now(), type: 'snapshot', ...snapshotPayload() }, ...bus.replay().filter((e) => e.type !== 'snapshot')];
+  else events = ring.filter((e) => e.id > since).slice(-500);
+  json(res, 200, { events, last });
+}
+
 function sse(req, res) {
   res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no', ...CORS });
-  res.write('retry: 1500\n\n');
+  if (res.socket) { res.socket.setNoDelay(true); res.socket.setKeepAlive(true, 10000); }
+  if (res.flushHeaders) res.flushHeaders();
+  res.write('retry: 1500\n\n' + ': ' + ' '.repeat(2048) + '\n\n'); // padding defeats proxy/tunnel buffering
   const write = (evt) => { if (res.writableEnded) return; res.write(`data: ${JSON.stringify(evt)}\n\n`); };
   write({ id: 0, t: Date.now(), type: 'snapshot', ...snapshotPayload() });
   for (const e of bus.replay()) if (e.type !== 'snapshot') write(e);
@@ -78,7 +90,7 @@ function sse(req, res) {
     if (res.writableNeedDrain && (evt.type === 'traffic' || evt.type === 'metrics')) return; // slow client: shed noisy events
     try { write(evt); } catch (_) { /* socket gone */ }
   });
-  const ka = setInterval(() => { try { res.write(': ka\n\n'); } catch (_) { /* ignore */ } }, 15000);
+  const ka = setInterval(() => { try { res.write(': ka\n\n'); } catch (_) { /* ignore */ } }, 5000);
   const done = () => { clearInterval(ka); off(); clients.delete(res); };
   clients.add(res);
   req.on('close', done); res.on('error', done);
@@ -107,6 +119,7 @@ async function handle(req, res) {
   if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
 
   if (p === '/api/events') return sse(req, res);
+  if (p === '/api/poll' && req.method === 'GET') return poll(res, Number(new URL(req.url, 'http://x').searchParams.get('since') ?? -1));
   if (p === '/api/state' && req.method === 'GET') return json(res, 200, snapshotPayload());
   if (p === '/api/commits' && req.method === 'GET') return json(res, 200, sup.commits(50));
   if (p === '/api/config' && req.method === 'GET') {

@@ -79,7 +79,7 @@
     $('shop-ov').classList.toggle('on', shopUp !== false && (S.phase === 'attack' || S.health === 'red'));
     const sc = $('slot-chip'); sc.textContent = S.activeSlot; sc.classList.toggle('green', S.activeSlot === 'green');
   }
-  LZ.api.config().then(c => { if (c && c.shopUrl) shopUrl = c.shopUrl; probe(); setInterval(probe, 4000); });
+  LZ.api.config().then(c => { if (c && c.shopUrl) shopUrl = c.shopUrl; $('shop-open').href = shopUrl; probe(); setInterval(probe, 4000); });
   LZ.on('deploy', () => { if (shopUp) setTimeout(loadFrame, 500); });
 
   /* =============== STATUS / PHASE =============== */

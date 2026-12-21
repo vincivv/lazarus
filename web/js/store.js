@@ -138,11 +138,28 @@
     if (!ok) bannerTimer = setTimeout(() => emit('conn', { ok: false, banner: true }), 1200);
     emit('conn', { ok, banner: !ok && S.everConnected });
   }
+  /* polling fallback: some tunnels/proxies buffer SSE, so if no event arrives soon, poll /api/poll instead */
+  let polling = false, pollSince = -1, gotAny = false;
+  function startPoll() {
+    if (polling) return; polling = true; try { if (es) es.close(); } catch (e) {}
+    const tick = async () => {
+      try {
+        const r = await fetch(BASE + '/api/poll?since=' + pollSince, { cache: 'no-store' }); const j = await r.json();
+        lastMsg = performance.now(); if (!S.connected) setConn(true);
+        for (const e of j.events) { try { handle(e); } catch (err) { console.error('[lz] bad event', err); } }
+        pollSince = j.last;
+      } catch (e) { setConn(false); }
+      setTimeout(tick, 450);
+    };
+    tick();
+  }
   function connect() {
+    if (polling) return;
     try { if (es) es.close(); } catch (e) {}
     es = new EventSource(BASE + '/api/events');
     es.onopen = () => { retry = 800; lastMsg = performance.now(); setConn(true); };
-    es.onmessage = m => { lastMsg = performance.now(); if (!S.connected) setConn(true); try { handle(JSON.parse(m.data)); } catch (e) { console.error('[lz] bad event', e); } };
+    setTimeout(() => { if (!gotAny && !polling) startPoll(); }, 3500);
+    es.onmessage = m => { gotAny = true; lastMsg = performance.now(); if (!S.connected) setConn(true); try { handle(JSON.parse(m.data)); } catch (e) { console.error('[lz] bad event', e); } };
     es.onerror = () => { setConn(false); try { es.close(); } catch (e) {} setTimeout(connect, retry); retry = Math.min(retry * 1.6, 5000); };
   }
   setInterval(() => { if (S.connected && performance.now() - lastMsg > 7000) { setConn(false); connect(); } computePhase(); }, 1000);
