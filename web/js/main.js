@@ -1,0 +1,44 @@
+/* Keyboard shortcuts + presenter demo guide. */
+(function () {
+  const S = LZ.S, $ = id => document.getElementById(id);
+  const IDS = ['redos', 'cachebomb', 'schemadrift', 'traversal'];
+  const CAT = { latency: 'redos', memory: 'cachebomb', data: 'schemadrift', security: 'traversal' };
+
+  function toWar() { const w = $('warroom'); if (Math.abs(w.getBoundingClientRect().top) > 120) w.scrollIntoView({ behavior: 'smooth' }); }
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    const k = e.key.toLowerCase();
+    if (k >= '1' && k <= '4') { toWar(); LZ.launch(IDS[+k - 1]); }
+    else if (k === 'r') { LZ.reset(); }
+    else if (k === 'p') { LZ.openReport(); }
+    else if (k === 'd') { toggleDemo(); }
+    else if (k === 'w') { toWar(); }
+    else if (k === '?' || (k === '/' && e.shiftKey)) { $('help').hidden = !$('help').hidden; }
+    else if (k === 'escape') { LZ.closeAll(); }
+  });
+
+  /* ---- presenter overlay ---- */
+  const CUES = {
+    redos: ['ReDoS search', 'Watch the gate REJECT the first patch'],
+    cachebomb: ['Cache bomb', 'Heap + cache chart, then restart'],
+    schemadrift: ['Schema drift', 'HTTP 200 everywhere, data is wrong'],
+    traversal: ['Path traversal', 'Secret leaked, rotated automatically'],
+  };
+  let demoOn = false;
+  function toggleDemo() { demoOn = !demoOn; $('demo').hidden = !demoOn; renderDemo(); }
+  $('demo-x').onclick = toggleDemo;
+  function renderDemo() {
+    if (!demoOn) return;
+    const done = new Set(S.incidents.filter(x => x.status === 'resolved').map(x => CAT[x.category]));
+    const busy = !!(S.inc && !S.inc.resolved);
+    let now = IDS.find(id => !done.has(id));
+    let html = IDS.map((id, i) => {
+      const cls = done.has(id) ? 'done' : id === now ? 'now' + (busy ? ' busy' : '') : '';
+      return `<li class="${cls}"><span class="n">${done.has(id) ? '✓' : i + 1}</span><span class="t">${CUES[id][0]}</span><kbd>${i + 1}</kbd><span class="cue">${busy && id === now ? 'healing… ' : 'press ' + (i + 1) + ' · '}${CUES[id][1]}</span></li>`;
+    }).join('');
+    if (!now) html += '<li class="now"><span class="n">★</span><span class="t">All healed</span><kbd>P</kbd><span class="cue">Open the postmortem, then Nexus section</span></li>';
+    $('demo-list').innerHTML = html;
+  }
+  ['snapshot', 'incident.open', 'incident.resolved', 'incident.failed', 'reset', 'attack.start'].forEach(t => LZ.on(t, renderDemo));
+})();

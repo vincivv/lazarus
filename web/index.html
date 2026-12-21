@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAZARUS — production breaks, it fixes itself</title>
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090d'/%3E%3Cpath d='M3 17h6l3-8 5 15 3-7h9' fill='none' stroke='%2335f2a1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/warroom.css">
+</head>
+<body class="phase-healthy">
+
+<!-- ============ icon sprite ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol>
+    <symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="10.5" cy="14.5" r="6.5"/><path d="M15 9.5l2.5-2.5M17.5 7l1.2-1.2M18 3.5v2M20.5 6h2M16 3l1 1"/></symbol>
+    <symbol id="i-drift" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M13.5 9.5l2 2"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.5-6.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><circle cx="12" cy="12" r="1.8"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4.5l-4 15"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L4.6 18.5A1.6 1.6 0 006 21h12a1.6 1.6 0 001.4-2.5L14 9.200V3M7.500 15h9"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 19l1.2-4L15 6.5c2-2 5-2.500 5-2.500s-.5 3-2.500 5L9 17.800z"/><circle cx="14.500" cy="9.500" r="1.400"/><path d="M5 19l-1.500 2.500M8.500 20.500L7 19M3.500 15.500L5 17"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.700-7 10-7 10 7 10 7-3.700 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.500l10 17.500H2zM12 10v4.500M12 17.500v.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500l12 7.500-12 7.500z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H8M8 1.500L4.500 5 8 8.500"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8.500L19 7.500V21H6zM14 3v5h5M9 13h7M9 17h7"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.500"/><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="12" r="2.500"/><path d="M6 8.500v7M8.200 7.200c4 .5 7.500 1.500 7.500 4"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.500h.01M7 16.500h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4.500 13.500H11L10 22l9-12h-6.500z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6.500 8-6.500s7 2 8 6.500"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 3a8 8 0 00-5 14.200V20h10v-2.800A8 8 0 0012 3zM9 20v-2.500M12 20v-2.500M15 20v-2.500"/><circle cx="9" cy="11.500" r="1.600"/><circle cx="15" cy="11.500" r="1.600"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.300 1.400-4.300-2.500-6-3m12 5v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 00-1.300-3.200 4.200 4.200 0 00-.1-3.200s-1.100-.3-3.500 1.300a12.300 12.300 0 00-6.200 0C6.500 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 00-.1 3.200A4.600 4.600 0 004 9.500c0 4.600 2.700 5.700 5.500 6-.6.600-.6 1.200-.5 2V21"/></symbol>
+  </defs>
+</svg>
+
+<div class="backdrop" aria-hidden="true"></div>
+<div class="vignette-alert" id="alert-vignette" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<!-- ============ global nav ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#hero" data-nav="hero">
+    <svg class="brand-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0b0f15" stroke="rgba(255,255,255,.12)"/><path d="M4 17.500h6l2.500-7 5 14 3-7h7.500" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="brand-word">LAZARUS</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#warroom" data-nav="warroom">War room</a>
+    <a href="#how" data-nav="how">How it works</a>
+    <a href="#incidents" data-nav="incidents">Incidents</a>
+    <a href="#nexus" data-nav="nexus">Nexus</a>
+  </nav>
+  <div class="nav-right">
+    <span class="chip chip-conn" id="conn-chip" title="Event stream"><i class="dot"></i><span id="conn-text">connecting</span></span>
+    <span class="status-pill" id="status-pill"><i class="pulse-dot"></i><span id="status-text">HEALTHY</span></span>
+  </div>
+</header>
+
+<div class="banner" id="conn-banner" role="status" hidden>
+  <svg class="ico"><use href="#i-warn"/></svg><span>Lost connection to control plane — reconnecting<span class="dots"></span></span>
+</div>
+
+<!-- section dots -->
+<nav class="dots-nav" id="dots-nav" aria-label="sections">
+  <a href="#hero" data-nav="hero" title="Intro"></a><a href="#warroom" data-nav="warroom" title="War room"></a><a href="#how" data-nav="how" title="How it works"></a><a href="#incidents" data-nav="incidents" title="Incidents"></a><a href="#nexus" data-nav="nexus" title="Nexus"></a>
+</nav>
+
+<main id="scroller">
+
+<!-- ================= 1. HERO ================= -->
+<section class="sec hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><span class="chip chip-violet"><svg class="ico"><use href="#i-bolt"/></svg>Autonomous on-call engineer</span></div>
+    <h1 class="wordmark" aria-label="LAZARUS"><span>L</span><span>A</span><span>Z</span><span>A</span><span>R</span><span>U</span><span>S</span></h1>
+    <p class="tagline">Production breaks. <em>It fixes itself.</em></p>
+    <div class="ecg-wrap">
+      <canvas id="ecg" aria-label="Live heartbeat of the production app"></canvas>
+      <div class="ecg-hud">
+        <div class="hud-cell"><span class="hud-k">status</span><span class="hud-v" id="hero-status">HEALTHY</span></div>
+        <div class="hud-cell"><span class="hud-k">req/s</span><span class="hud-v num" id="hero-rps">0</span></div>
+        <div class="hud-cell"><span class="hud-k">p95</span><span class="hud-v num" id="hero-p95">0<small>ms</small></span></div>
+        <div class="hud-cell"><span class="hud-k">orders</span><span class="hud-v num" id="hero-orders">0</span></div>
+      </div>
+    </div>
+    <div class="hero-row">
+      <div class="mttr-big">
+        <span class="mttr-label">Mean time to recover</span>
+        <span class="mttr-val num" id="hero-mttr">—</span>
+        <span class="mttr-sub" id="hero-mttr-sub">humans: ~47 min</span>
+      </div>
+      <a class="cta" href="#warroom" data-nav="warroom"><span>Enter the war room</span><svg class="ico"><use href="#i-chev"/></svg></a>
+      <div class="mttr-big right">
+        <span class="mttr-label">Incidents healed</span>
+        <span class="mttr-val num" id="hero-healed">0</span>
+        <span class="mttr-sub">no human paged</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-foot"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> launch attacks <span class="sep"></span> <kbd>R</kbd> reset <span class="sep"></span> <kbd>D</kbd> demo guide <span class="sep"></span> <kbd>?</kbd> help</div>
+</section>
+
+<!-- ================= 2. WAR ROOM ================= -->
+<section class="sec warroom" id="warroom">
+  <div class="wr">
+
+    <!-- LEFT -->
+    <aside class="col col-left">
+      <div class="panel redteam">
+        <div class="ph"><span class="ph-title"><svg class="ico"><use href="#i-skull"/></svg>Red team</span>
+          <span class="ph-actions"><button class="btn btn-ghost btn-sm" id="btn-reset" title="Reset to vulnerable baseline (R)"><svg class="ico"><use href="#i-reset"/></svg>Reset <kbd>R</kbd></button></span></div>
+        <div class="attacks" id="attacks"></div>
+        <div class="brain" id="brain">
+          <span class="brain-k"><svg class="ico"><use href="#i-brain"/></svg>Brain</span>
+          <div class="seg" id="brain-seg"><button data-mode="live">Live</button><button data-mode="recorded">Recorded</button><i class="seg-thumb"></i></div>
+          <span class="brain-model mono" id="brain-model">nexus auto</span>
+        </div>
+      </div>
+      <div class="panel shop" id="shop-panel">
+        <div class="ph"><span class="ph-title"><svg class="ico"><use href="#i-user"/></svg>Customer view</span>
+          <span class="ph-actions"><span class="chip" id="shop-state"><i class="dot"></i>live</span></span></div>
+        <div class="browser">
+          <div class="browser-bar"><i></i><i></i><i></i><span class="url mono"><svg class="ico"><use href="#i-lock"/></svg>northwind.shop <b id="slot-chip">blue</b></span></div>
+          <div class="browser-body">
+            <iframe id="shop-frame" title="Northwind shop" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            <div class="shop-placeholder" id="shop-ph">
+              <svg class="ico big"><use href="#i-server"/></svg>
+              <b>Shop front door offline</b>
+              <span class="mono">localhost:7001</span>
+              <span class="dim">start <code>node lazarus/index.js</code></span>
+            </div>
+            <div class="shop-overlay" id="shop-ov"><svg class="ico"><use href="#i-warn"/></svg><span>Customers affected</span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <main class="col col-center">
+      <div class="panel strip">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient></defs>
+            <circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52" pathLength="100"/>
+            <g class="ring-ticks" id="ring-ticks"></g></svg>
+          <div class="ring-c"><span class="ring-n num" id="ring-n">100</span><span class="ring-l" id="ring-l">HEALTH</span></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><span class="kpi-k">Incident clock</span><span class="kpi-v num mono" id="kpi-clock">00:00.0</span><span class="kpi-s" id="kpi-clock-s">standing by</span></div>
+          <div class="kpi"><span class="kpi-k">Avg MTTR</span><span class="kpi-v num" id="kpi-mttr">—</span><span class="kpi-s">vs 47 min human</span></div>
+          <div class="kpi"><span class="kpi-k">Requests / s</span><span class="kpi-v num" id="kpi-rps">0</span><span class="kpi-s"><span id="kpi-slot">blue</span> slot</span></div>
+          <div class="kpi"><span class="kpi-k">Orders</span><span class="kpi-v num" id="kpi-orders">0</span><span class="kpi-s" id="kpi-block">0 blocked IPs</span></div>
+        </div>
+      </div>
+
+      <div class="panel charts">
+        <div class="chart" data-chart="p95"><div class="chart-h"><span>p95 latency</span><b class="num" id="cv-p95">—</b></div><canvas></canvas></div>
+        <div class="chart" data-chart="lag"><div class="chart-h"><span>event-loop lag</span><b class="num" id="cv-lag">—</b></div><canvas></canvas></div>
+        <div class="chart" data-chart="heap"><div class="chart-h"><span>heap · cache</span><b class="num" id="cv-heap">—</b></div><canvas></canvas></div>
+        <div class="chart" data-chart="err"><div class="chart-h"><span>error rate</span><b class="num" id="cv-err">—</b></div><canvas></canvas></div>
+      </div>
+
+      <div class="panel pipeline" id="pipeline">
+        <div class="pipe-track" id="pipe-track"></div>
+      </div>
+
+      <div class="bottom">
+        <div class="panel ticker">
+          <div class="ph"><span class="ph-title"><svg class="ico"><use href="#i-radar"/></svg>Live traffic</span>
+            <span class="ph-actions"><span class="chip" title="customer requests"><i class="dot c-green"></i><span id="tk-c">0</span></span><span class="chip" title="attacker requests"><i class="dot c-red"></i><span id="tk-a">0</span></span></span></div>
+          <div class="tk-list" id="tk-list"></div>
+        </div>
+        <div class="panel ledger">
+          <div class="ph"><span class="ph-title"><svg class="ico"><use href="#i-git"/></svg>Incident ledger</span>
+            <span class="ph-actions"><span class="chip" id="ledger-count">0</span></span></div>
+          <div class="ld-list" id="ld-list"></div>
+        </div>
+      </div>
+
+      <!-- MTTR hero card -->
+      <div class="mttr-card" id="mttr-card" hidden>
+        <div class="mttr-card-in">
+          <button class="mc-close" id="mc-close" aria-label="close"><svg class="ico"><use href="#i-x"/></svg></button>
+          <div class="mc-badge"><svg class="ico"><use href="#i-check"/></svg>Incident healed</div>
+          <div class="mc-title" id="mc-title">—</div>
+          <div class="mc-time"><span class="num" id="mc-time">0.0</span><small>s</small></div>
+          <div class="mc-vs"><span>vs typical human response</span><b>~47 min</b><span class="mc-x num" id="mc-x">—</span></div>
+          <div class="mc-bar" id="mc-bar"></div>
+          <div class="mc-legend" id="mc-legend"></div>
+          <div class="mc-meta" id="mc-meta"></div>
+          <div class="mc-actions"><button class="btn btn-primary" id="mc-report"><svg class="ico"><use href="#i-doc"/></svg>View postmortem</button><button class="btn btn-ghost" id="mc-dismiss">Dismiss</button></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT -->
+    <aside class="col col-right">
+      <div class="panel trace" id="trace-panel">
+        <div class="ph"><span class="ph-title"><svg class="ico"><use href="#i-brain"/></svg>Agent trace</span>
+          <span class="ph-actions"><span class="chip chip-violet mono" id="tr-model">auto</span><span class="chip" id="tr-mode">—</span><span class="chip chip-tps mono" id="tr-tps">0 tok/s</span></span></div>
+        <div class="trace-body" id="trace-body"><pre id="trace-pre"></pre><span class="caret" id="trace-caret"></span>
+          <div class="empty" id="trace-empty"><svg class="ico big"><use href="#i-brain"/></svg><span>Agent idle</span></div></div>
+      </div>
+      <div class="panel diff" id="diff-panel">
+        <div class="ph"><span class="ph-title"><svg class="ico"><use href="#i-code"/></svg>Patch</span>
+          <span class="ph-actions"><span class="diffstat mono" id="diffstat"></span></span></div>
+        <div class="tabs" id="diff-tabs"></div>
+        <div class="diff-body" id="diff-body"><div class="empty"><svg class="ico big"><use href="#i-code"/></svg><span>No patch yet</span></div></div>
+      </div>
+      <div class="panel gate" id="gate-panel">
+        <div class="ph"><span class="ph-title"><svg class="ico"><use href="#i-flask"/></svg>Verification gate</span>
+          <span class="ph-actions" id="gate-attempts"></span></div>
+        <div class="gate-list" id="gate-list"></div>
+        <div class="stamp" id="stamp"><span id="stamp-t">REJECTED</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="wr-foot"><span><kbd>1</kbd>–<kbd>4</kbd> attack</span><span><kbd>R</kbd> reset</span><span><kbd>P</kbd> postmortem</span><span><kbd>D</kbd> demo guide</span><span><kbd>?</kbd> help</span></div>
+</section>
+
+<!-- ================= 3. HOW IT WORKS ================= -->
+<section class="sec how" id="how">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">The loop</div>
+    <h2 class="sec-title">Seven steps. <em>Zero humans.</em></h2>
+    <div class="flow" id="flow"></div>
+    <div class="flow-foot">
+      <div class="ff"><svg class="ico"><use href="#i-eye"/></svg><b>Telemetry only</b><span>never told what broke</span></div>
+      <div class="ff"><svg class="ico"><use href="#i-shield"/></svg><b>Gate before ship</b><span>tests · exploit · traffic</span></div>
+      <div class="ff"><svg class="ico"><use href="#i-reset"/></svg><b>Auto rollback</b><span>regression watch</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. INCIDENTS ================= -->
+<section class="sec incidents" id="incidents">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">The four incidents</div>
+    <h2 class="sec-title">Not a button that crashes. <em>Real failure modes.</em></h2>
+    <div class="inc-grid" id="inc-grid"></div>
+  </div>
+</section>
+
+<!-- ================= 5. NEXUS ================= -->
+<section class="sec nexus" id="nexus">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">Under the hood</div>
+    <h2 class="sec-title">Built with <em>Fireworks Nexus</em></h2>
+    <div class="nx">
+      <div class="nx-diagram">
+        <svg viewBox="0 0 760 300" id="nx-svg" role="img" aria-label="Lazarus calls Nexus Auto which routes to an open model or a frontier model">
+          <defs>
+            <linearGradient id="nxg" x1="0" x2="1"><stop offset="0" stop-color="#9d7bff"/><stop offset="1" stop-color="#4cc9f0"/></linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g class="nx-links">
+            <path id="p1" d="M170 150 C 230 150, 250 150, 300 150"/>
+            <path id="p2" d="M460 150 C 520 150, 520 80, 575 80"/>
+            <path id="p3" d="M460 150 C 520 150, 520 220, 575 220"/>
+            <path id="p4" d="M130 150 C 130 250, 700 270, 700 130" class="nx-back"/>
+          </g>
+          <g class="nx-nodes">
+            <g transform="translate(20,110)"><rect width="150" height="80" rx="16"/><use href="#i-radar" x="14" y="28" width="24" height="24"/><text x="48" y="38">Lazarus</text><text x="48" y="58" class="sub">healer agent</text></g>
+            <g transform="translate(300,100)" class="nx-core"><rect width="160" height="100" rx="18" filter="url(#glow)"/><use href="#i-bolt" x="14" y="38" width="26" height="26"/><text x="50" y="48">Nexus Auto</text><text x="50" y="68" class="sub">smart router</text><text x="50" y="84" class="sub tiny">ultra-fast</text></g>
+            <g transform="translate(575,50)"><rect width="165" height="60" rx="14"/><text x="16" y="28">Fireworks open</text><text x="16" y="46" class="sub">fast + cheap</text></g>
+            <g transform="translate(575,190)"><rect width="165" height="60" rx="14"/><text x="16" y="28">Frontier Claude</text><text x="16" y="46" class="sub">hard steps</text></g>
+          </g>
+          <circle r="5" class="nx-dot" id="nx-dot1"/><circle r="5" class="nx-dot" id="nx-dot2"/><circle r="5" class="nx-dot back" id="nx-dot3"/>
+        </svg>
+      </div>
+      <div class="nx-stats">
+        <div class="nx-stat"><span class="k">model served</span><b class="v mono" id="nx-model">—</b></div>
+        <div class="nx-stat"><span class="k">tokens / s</span><b class="v num" id="nx-tps">—</b></div>
+        <div class="nx-stat"><span class="k">tokens out</span><b class="v num" id="nx-tok">—</b></div>
+        <div class="nx-stat"><span class="k">LLM time</span><b class="v num" id="nx-ms">—</b></div>
+        <div class="nx-stat wide"><span class="k">route</span><b class="v" id="nx-route">waiting for first incident</b></div>
+      </div>
+    </div>
+    <div class="nx-note"><span class="chip chip-violet"><svg class="ico"><use href="#i-bolt"/></svg>Also used to build this app</span><span class="chip">OpenAI-compatible API</span><span class="chip">model = auto</span></div>
+  </div>
+  <footer class="foot">
+    <span class="brand-word sm">LAZARUS</span><span class="dim">autonomous on-call engineer</span>
+    <a class="gh" href="https://github.com/" target="_blank" rel="noopener" id="gh-link"><svg class="ico"><use href="#i-gh"/></svg>GitHub</a>
+  </footer>
+</section>
+</main>
+
+<!-- postmortem modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-h"><span class="ph-title"><svg class="ico"><use href="#i-doc"/></svg><span id="modal-title">Postmortem</span></span><button class="btn btn-ghost btn-sm" id="modal-close"><svg class="ico"><use href="#i-x"/></svg>Esc</button></div>
+    <article class="md" id="modal-body"></article>
+  </div>
+</div>
+
+<!-- help -->
+<div class="modal" id="help" hidden>
+  <div class="modal-card narrow">
+    <div class="modal-h"><span class="ph-title">Shortcuts</span><button class="btn btn-ghost btn-sm" data-close="help"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div class="help-grid">
+      <kbd>1</kbd><span>ReDoS search</span><kbd>2</kbd><span>Cache bomb</span><kbd>3</kbd><span>Schema drift</span><kbd>4</kbd><span>Path traversal</span>
+      <kbd>R</kbd><span>Reset baseline</span><kbd>P</kbd><span>Open last postmortem</span><kbd>D</kbd><span>Presenter guide</span><kbd>W</kbd><span>Jump to war room</span><kbd>Esc</kbd><span>Close</span>
+    </div>
+  </div>
+</div>
+
+<!-- presenter demo guide -->
+<aside class="demo" id="demo" hidden>
+  <div class="demo-h"><span>PRESENTER</span><button id="demo-x" aria-label="hide">D</button></div>
+  <ol id="demo-list"></ol>
+</aside>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="js/store.js"></script>
+<script src="js/md.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ecg.js"></script>
+<script src="js/warroom.js"></script>
+<script src="js/landing.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
