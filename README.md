@@ -49,7 +49,7 @@ Design choices that matter:
 - **Telemetry only.** The detector never hears from the attack simulator.
 - **Contain first.** IPs are blocked / routes shed before the model responds; MTTR for the customer is not model latency.
 - **The model is not trusted.** Patches are applied by a strict patcher (unique `find`, paths confined to `src/` and `test/`) and must survive the gate: the exploit is replayed against the candidate, and ~60 sampled real requests are replayed old-vs-new to catch behaviour changes. In the ReDoS demo the first (length-cap-only) attempt is genuinely rejected by the exploit replay.
-- **Rollback is real.** Selftest forces a patch that passes the gate but regresses in the watch window; Lazarus flips back, `git revert`s, retries.
+- **Rollback is real.** Selftest forces a patch that passes the gate but regresses in the watch window; Lazarus flips back, `git revert`s, retries. For live demos, press `X` (presenter strip, `D`) to inject that fault into the next patch; the UI labels it an injected demo fault.
 - **Honest numbers.** Everything on screen is measured (proxy + stream timing) except the "47 min human" comparison, which is labelled as an assumption. In RECORDED mode token counts are estimates and the model name says so.
 
 ## Where Nexus fits

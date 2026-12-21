@@ -14,9 +14,24 @@
     else if (k === 'p') { LZ.openReport(); }
     else if (k === 'd') { toggleDemo(); }
     else if (k === 'w') { toWar(); }
+    else if (k === 'x') { poison(); }
     else if (k === '?' || (k === '/' && e.shiftKey)) { $('help').hidden = !$('help').hidden; }
     else if (k === 'escape') { LZ.closeAll(); }
   });
+
+  /* ---- presenter: inject a fault so the next deployed patch regresses (shows auto-rollback) ---- */
+  let armed = false;
+  function setArmed(v) { armed = v; $('poison').classList.toggle('armed', v); $('poison-t').textContent = v ? 'armed: next patch will regress' : 'poison next patch'; }
+  async function poison() {
+    if (armed) return;
+    try {
+      const r = await fetch('/api/presenter/poison', { method: 'POST' });
+      if (!r.ok) throw new Error(r.status);
+      setArmed(true); if (LZ.toast) LZ.toast('☠ Fault injected (demo): the next deployed patch will regress, watch Lazarus roll it back', 4200);
+    } catch (_) { if (LZ.toast) LZ.toast('Could not arm the fault (control plane unreachable)'); }
+  }
+  $('poison').onclick = poison;
+  ['reset', 'incident.resolved', 'incident.failed'].forEach(t => LZ.on(t, () => setArmed(false)));
 
   /* ---- presenter overlay ---- */
   const CUES = {

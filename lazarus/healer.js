@@ -160,8 +160,9 @@ const plus = (files) => files.reduce((a, f) => { for (const l of f.diff.split('\
 // ---------- watch ----------
 async function watch(inc, deployed, ev) {
   stage(inc, 'watch', 'running', `Watching ${deployed.to} for ${(cfg.WATCH_MS / 1000).toFixed(0)} s: health, latency, error rate, exploit re-run`);
-  if (S.testRollbackNext) {   // test hook: simulate a bad deploy that only shows up in production
-    S.testRollbackNext = false;
+  let injected = false;
+  if (S.testRollbackNext) {   // presenter/test hook: simulate a bad deploy that only shows up in production
+    S.testRollbackNext = false; injected = true;
     const p = sup.slots[deployed.to].proc;
     if (p) { try { p.kill('SIGSTOP'); } catch (_) { /* ignore */ } }
   }
@@ -180,7 +181,7 @@ async function watch(inc, deployed, ev) {
     const bad = h.status !== 200 || m.status !== 200 || lag > 250 || p95 > 900 || (w.n >= 10 && w.errRate > 0.08);
     badStreak = bad ? badStreak + 1 : 0;
     if (badStreak >= 2) {
-      return { ok: false, reason: h.status !== 200 ? 'health probe failing after deploy' : lag > 250 ? `event-loop lag ${lag} ms after deploy` : `error rate ${(w.errRate * 100).toFixed(1)}% / p95 ${p95} ms after deploy` };
+      return { ok: false, reason: (h.status !== 200 ? 'health probe failing after deploy' : lag > 250 ? `event-loop lag ${lag} ms after deploy` : `error rate ${(w.errRate * 100).toFixed(1)}% / p95 ${p95} ms after deploy`) + (injected ? ' (injected demo fault)' : '') };
     }
     if (!exploitRun && Date.now() > end - cfg.WATCH_MS / 2) {
       exploitRun = true;

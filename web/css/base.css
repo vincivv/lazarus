@@ -150,5 +150,9 @@ body.phase-attack .pulse-dot::after { animation-duration: .7s; }
 .demo li.done { color: var(--dim); } .demo li.done .n { background: rgba(53,242,161,.15); border-color: var(--green); color: var(--green); }
 .demo li.done .t { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.25); }
 .demo li.busy .n { animation: blink 1s infinite; }
+.demo .poison { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(255,77,94,.45); background: rgba(255,77,94,.08); color: #ff8b97; font: 600 10.5px var(--mono); cursor: pointer; white-space: nowrap; transition: .25s; }
+.demo .poison kbd { font: 600 9px var(--mono); border: 1px solid var(--line2); border-radius: 4px; padding: 1px 4px; color: var(--dim); }
+.demo .poison:hover { background: rgba(255,77,94,.18); }
+.demo .poison.armed { background: rgba(255,77,94,.28); border-color: #ff4d5e; color: #fff; box-shadow: 0 0 14px rgba(255,77,94,.45); animation: blink 1.2s infinite; }
 
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } html { scroll-behavior: auto; } }

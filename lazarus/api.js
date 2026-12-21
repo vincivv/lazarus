@@ -3,7 +3,7 @@
 //
 // Endpoints: GET /api/state | POST /api/attack/:id | POST /api/attack/:id/stop | POST /api/reset
 //   POST /api/mode {"mode":"live"|"recorded"} | GET /api/report/:id (markdown) | GET /api/commits | GET /api/config
-//   GET /api/events (SSE). Test hooks (only with LAZARUS_TEST_HOOKS=1): POST /api/_test/rollback-next
+//   GET /api/events (SSE). Presenter: POST /api/presenter/poison (next deployed patch is sabotaged to show auto-rollback). Test hooks (only with LAZARUS_TEST_HOOKS=1): POST /api/_test/rollback-next
 //
 // SSE contract: exactly as SPEC.md section 4 (no deviations). Notes on behaviour:
 //  * `snapshot` is sent on connect, then a replay of the last <=300 events (llm.delta tokens are coalesced in
@@ -137,6 +137,7 @@ async function handle(req, res) {
     res.writeHead(200, { 'content-type': 'text/markdown; charset=utf-8', ...CORS });
     return res.end(inc.reportMd);
   }
+  if (p === '/api/presenter/poison' && req.method === 'POST') { healer.armRollbackTest(); return json(res, 200, { ok: true, armed: true }); }
   if (cfg.TEST_HOOKS && p === '/api/_test/rollback-next' && req.method === 'POST') { healer.armRollbackTest(); return json(res, 200, { ok: true }); }
   if (p.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, CORS); return res.end(); }

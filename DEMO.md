@@ -22,6 +22,8 @@ Open the page, hit **R** (reset), press **D** (presenter checklist). Use the Bra
 | 3:35 | Nexus section | **"My favorite feature about Fireworks Nexus is…"** (pick one that is true for you, e.g. Nexus Auto sending cheap steps to fast open models and only hard ones to Claude) "…for example, while building Lazarus I [specific example from your usage]." |
 | 3:50 | close | "Everything you saw is measured. Zero dependencies. Repo link below." |
 
+**Optional rollback beat (about 40 s, swap for schema drift if you are short on time):** press **X** (red button in the presenter strip) then **2** (Cache Flood). Say: "Now I sabotage the next patch. It passes every gate, then regresses in production. Watch the watch stage: auto-rollback, git revert, retry." The UI labels it an injected demo fault; say so out loud.
+
 ## Submission fields
 - **Project name:** Lazarus
 - **180-char description (173):** `On-call engineers: Lazarus spots live attacks from telemetry, contains them, has Nexus Auto patch the code, proves the fix in a shadow slot, and ships it with zero downtime.`
