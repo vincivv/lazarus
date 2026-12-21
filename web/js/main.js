@@ -4,7 +4,7 @@
   const IDS = ['redos', 'cachebomb', 'schemadrift', 'traversal'];
   const CAT = { latency: 'redos', memory: 'cachebomb', data: 'schemadrift', security: 'traversal' };
 
-  function toWar() { const w = $('warroom'); if (Math.abs(w.getBoundingClientRect().top) > 120) w.scrollIntoView({ behavior: 'smooth' }); }
+  function toWar() { const w = $('warroom'); if (w && Math.abs(w.getBoundingClientRect().top) > 120) w.scrollIntoView({ behavior: 'smooth' }); }
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;

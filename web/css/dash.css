@@ -1,0 +1,58 @@
+/* LAZARUS — full-screen dashboard page (war.html) */
+body.dash { overflow-y: auto; overflow-x: hidden; }
+.nav-links a { display: inline-flex; align-items: center; gap: 6px; }
+.dash-wrap { height: 100vh; min-height: 800px; padding: calc(var(--nav-h) + 12px) 16px 0; display: flex; flex-direction: column; gap: 12px; }
+.dash-body { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); display: grid; grid-template-columns: clamp(340px, 30vw, 700px) minmax(0, 1fr) clamp(330px, 24vw, 500px); gap: 12px; padding: 0; }
+.dash-wrap .wr-foot { flex: none; height: 34px; }
+.dcol-left .shop { flex: 1 1 0; }
+.dcol-left .ticker { flex: 0 0 clamp(150px, 22%, 240px); }
+.dcol-left .tk { grid-template-columns: 8px 30px minmax(0,1fr) 30px 44px 0; } .dcol-left .tk .c { display: none; }
+.dash .col-center { gap: 12px; }
+
+/* KPI strip */
+.kstrip { flex: none; flex-direction: row; align-items: stretch; gap: 0; padding: 10px 6px; overflow: hidden; }
+.kcell { position: relative; flex: 1 1 0; overflow: hidden; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 2px 12px; border-left: 1px solid var(--line); }
+.kcell .kpi-v { font-size: clamp(19px, 1.65vw, 30px); overflow: hidden; text-overflow: ellipsis; }
+.kcell .kpi-v small { font-size: .5em; }
+.kcell .kpi-k { font-size: 8.5px; letter-spacing: .1em; overflow: hidden; text-overflow: ellipsis; }
+.kcell .kpi-s { font-size: 10.5px; }
+.kcell .spark { width: 100%; height: 22px; display: block; margin-top: 1px; }
+.kheart { flex: 0 0 auto; flex-direction: row; align-items: center; gap: 10px; border-left: 0; padding-right: 14px; }
+.kheart .ring { width: 74px; height: 74px; } .kheart .ring-n { font-size: 22px; } .kheart .ring-l { font-size: 7px; }
+.kheart #ecg { width: clamp(70px, 6.5vw, 200px); height: 66px; display: block; }
+.slot { display: inline-block; padding: 0 10px; border-radius: 8px; font-size: .78em; text-transform: uppercase; letter-spacing: .08em; }
+.slot.b { color: var(--cyan); background: rgba(76,201,240,.12); } .slot.g { color: var(--green); background: rgba(53,242,161,.12); }
+
+/* red team bar */
+.rbar { flex: none; flex-direction: row; align-items: center; gap: 12px; padding: 7px 10px 7px 14px; }
+.rbar-title { display: inline-flex; align-items: center; gap: 8px; font: 700 10.5px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); white-space: nowrap; } .rbar-title .ico { color: var(--red); }
+.rbar .attacks { flex: 1; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; gap: 8px; }
+.rbar .atk:hover:not(:disabled) { transform: translateY(-1px); }
+.rbar .atk { grid-template-columns: 34px 1fr auto; padding: 6px 10px 6px 6px; }
+.rbar .atk .ai { width: 34px; height: 34px; }
+.rbar-act { display: flex; gap: 6px; align-items: center; }
+
+/* charts: 2 big on top, 3 below */
+.dcharts { flex: 1 1 0; min-height: 280px; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; }
+.dcharts .c-p95, .dcharts .c-lag { grid-column: span 3; } .dcharts .c-rps, .dcharts .c-heap, .dcharts .c-err { grid-column: span 2; }
+.dcharts .chart-h b { font-size: 20px; } .chart-h .lg { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--mute); font-weight: 500; }
+.dash .pipeline { padding: 14px 18px 12px; }
+.dash .ledger { flex: 0 0 clamp(140px, 19%, 230px); }
+.dash .ld-list { flex-direction: column; }
+.dash .col-right .trace { flex: 1.2; } .dash .col-right .diff { flex: 1.1; }
+.dash .mttr-card { z-index: 40; }
+.wr.dash-body .col { min-height: 0; }
+
+@media (min-width: 1800px) { .kcell { padding: 2px 16px; } .dash-wrap { padding-left: 24px; padding-right: 24px; } .dash-body { gap: 16px; } .rbar .atk .ab { -webkit-line-clamp: 2; } }
+@media (max-width: 1360px) { .kcell .kpi-s { font-size: 9.5px; } .kcell { padding: 2px 8px; } .nav-links a:nth-child(2) { display: none; } .rbar .atk .ab { display: none; } }
+@media (max-height: 820px) { .rbar .atk .ab { display: none; } .kcell .kpi-v { font-size: 22px; } }
+
+#shop-open { white-space: nowrap; } .dcol-left .ph { padding-right: 8px; }
+
+.chart-h span { white-space: nowrap; } .kcell .kpi-v.mono { font-size: clamp(16px, 1.3vw, 26px); }
+.dash #tr-mode { display: none; } .dash #tr-model { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.dcharts { grid-template-rows: 1.35fr 1fr; }
+.dash .ledger { flex-basis: clamp(120px, 16%, 200px); }
+
+.dcharts .chart-h b { white-space: nowrap; }
+@media (max-width: 1500px) { .dcharts .chart-h b { font-size: 15px; } .chart-h .lg { display: none; } }

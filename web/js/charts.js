@@ -44,6 +44,18 @@
       ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1; ctx.beginPath();
       for (let i = 1; i <= 3; i++) { const y = Math.round(padT + ph * i / 4) + .5; ctx.moveTo(0, y); ctx.lineTo(w, y); }
       ctx.stroke();
+      // axis labels (left = primary scale, right = secondary), time ticks, baseline
+      const fv = v => { v = Math.max(0, v); return v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(0) : v.toFixed(1); };
+      ctx.font = '500 9px ui-monospace,Menlo,monospace'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = 'rgba(139,151,168,.62)'; ctx.textAlign = 'left';
+      for (let i = 1; i <= 3; i++) { const y = Math.round(padT + ph * i / 4) + .5; const v = this.ymax * (1 - i / 4); if (i < 3) ctx.fillText(fv(v) + (cfg.unit ? ' ' + cfg.unit : ''), 6, y - 3); }
+      const sec = cfg.series.find(x => x.second);
+      if (sec) { ctx.fillStyle = 'rgba(255,176,32,.6)'; ctx.textAlign = 'right'; for (let i = 1; i < 3; i++) { const y = Math.round(padT + ph * i / 4) + .5; ctx.fillText(fv(this.ymax2 * (1 - i / 4)), w - 6, y - 3); } }
+      ctx.fillStyle = 'rgba(139,151,168,.5)'; ctx.textAlign = 'center';
+      for (const sx of [60, 30]) { const x = X(now - sx * 1000); ctx.fillText('-' + sx + 's', x, h - 1); ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke(); }
+      ctx.textAlign = 'right'; ctx.fillText('now', w - 4, h - 1); ctx.textAlign = 'start';
+      ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.moveTo(0, h - padB + .5); ctx.lineTo(w, h - padB + .5); ctx.stroke();
+      if (!LZ.S.series[cfg.series[0].key].length) { ctx.fillStyle = 'rgba(139,151,168,.7)'; ctx.font = '600 10px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.fillText(LZ.S.connected ? 'waiting for telemetry…' : 'connecting to control plane…', w / 2, padT + ph / 2); ctx.textAlign = 'start'; }
       // threshold
       for (const th of cfg.thresholds || []) {
         const y = Y(th.v); if (th.v > this.ymax) continue;
@@ -98,10 +110,11 @@
   LZ.initCharts = function () {
     const q = k => document.querySelector(`.chart[data-chart="${k}"]`);
     const cfgs = {
-      p95: { floor: 200, thresholds: [{ v: 500, label: 'SLO 500ms' }], series: [{ key: 'p95', color: C.cyan, fill: true }, { key: 'p50', color: '#8aa0b8', w: 1.2, dash: [3, 4], alpha: .7 }] },
-      lag: { floor: 300, thresholds: [{ v: 250, label: 'LAG 250ms' }], series: [{ key: 'lag', color: C.violet, fill: true }] },
-      heap: { floor: 120, series: [{ key: 'heap', color: C.green, fill: true }, { key: 'cache', color: C.amber, second: true, floor: 100, w: 1.4, alpha: .9 }] },
-      err: { floor: 8, thresholds: [{ v: 5, label: 'ERR 5%' }], series: [{ key: 'err', color: C.green, fill: true, scale: 100 }] },
+      p95: { floor: 60, unit: 'ms', thresholds: [{ v: 500, label: 'SLO 500ms' }], series: [{ key: 'p95', color: C.cyan, fill: true }, { key: 'p50', color: '#8aa0b8', w: 1.2, dash: [3, 4], alpha: .7 }] },
+      lag: { floor: 30, unit: 'ms', thresholds: [{ v: 250, label: 'LAG 250ms' }], series: [{ key: 'lag', color: C.violet, fill: true }] },
+      rps: { floor: 10, unit: 'req/s', series: [{ key: 'rps', color: C.green, fill: true }] },
+      heap: { floor: 80, unit: 'MB', series: [{ key: 'heap', color: C.green, fill: true }, { key: 'cache', color: C.amber, second: true, floor: 100, w: 1.4, alpha: .9 }] },
+      err: { floor: 1, unit: '%', thresholds: [{ v: 5, label: 'ERR 5%' }], series: [{ key: 'err', color: C.green, fill: true, scale: 100 }] },
     };
     for (const k in cfgs) { const el = q(k); if (el) new Chart(el, cfgs[k]); }
   };

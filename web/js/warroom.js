@@ -1,6 +1,6 @@
 /* War room: all live panels. Pure DOM, rAF-batched writes, capped lists. */
 (function () {
-  const S = LZ.S, fmt = LZ.fmt, $ = id => document.getElementById(id), qa = (s, r) => [...(r || document).querySelectorAll(s)];
+  const S = LZ.S, fmt = LZ.fmt, _stub = {}, $ = id => document.getElementById(id) || _stub[id] || (_stub[id] = document.createElement('div')), qa = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ic = (n, c) => `<svg class="ico ${c || ''}"><use href="#i-${n}"/></svg>`;
   const HUMAN_MS = 47 * 60 * 1000;
@@ -53,12 +53,13 @@
   async function doReset() { const r = await LZ.api.reset(); if (r.ok) toast(ic('reset') + 'Reset to vulnerable baseline'); else toast(ic('warn') + 'Reset failed'); }
   LZ.reset = doReset;
   $('btn-reset').addEventListener('click', doReset);
-  $('brain-seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const m = b.dataset.mode; S.mode = m; updateBrain(); LZ.api.mode(m); });
+  /* Mode is decided by the backend (live iff an API key is configured). Read-only label, no switch. */
   function updateBrain() {
-    $('brain-seg').dataset.mode = S.mode; qa('#brain-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
-    $('brain-model').textContent = S.mode === 'live' ? 'nexus ' + (S.model || 'auto') : 'replay';
-    $('brain-model').title = S.mode === 'live' ? 'Fireworks Nexus Auto' : 'Pre-recorded model outputs';
-    const m = $('tr-mode'); m.textContent = S.mode === 'live' ? 'LIVE' : 'RECORDED'; m.className = 'chip ' + (S.mode === 'live' ? 'chip-green' : 'chip-amber');
+    const live = S.mode === 'live', name = 'NEXUS ' + String(S.model || 'auto').split('/').pop().toUpperCase();
+    $('mode-label').innerHTML = live ? `<b>${esc(name)}</b><span class="sepdot"></span><span class="ml-live">live</span>` : `<b>RECORDED</b><span class="sepdot"></span><span>replay</span>`;
+    $('mode-label').title = live ? 'Real calls to Fireworks Nexus Auto (model=' + (S.model || 'auto') + '). Decided by the server: an API key is configured.' : 'Pre-recorded model outputs, replayed. Set FIREWORKS_API_KEY on the server to go live.';
+    $('mode-label').className = 'mode-label ' + (live ? 'is-live' : 'is-rec');
+    const m = $('tr-mode'); m.textContent = live ? 'LIVE' : 'RECORDED'; m.className = 'chip ' + (live ? 'chip-green' : 'chip-amber');
   }
 
   /* =============== SHOP IFRAME =============== */
@@ -92,9 +93,10 @@
     $('status-text').textContent = txt; $('hero-status').textContent = txt; $('ring-l').textContent = failed ? 'PAGED' : RING_L[p];
     updateShopChip(); updateAttacks();
   }
+  const bootAt = performance.now();
   LZ.on('phase', e => {
     applyPhase();
-    const fresh = true;
+    const fresh = performance.now() - bootAt > 4000;
     if (e.phase === 'attack' && e.prev !== 'attack' && fresh) { flash(false); const w = document.querySelector('.wr'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
     if (e.phase === 'healed' && fresh) flash(true);
   });
@@ -173,7 +175,7 @@
     }
     const shown = new Set(S.incidents.map(x => x.commit && x.commit.sha));
     for (const c of S.commits.filter(c => !shown.has(c.sha)).slice(0, Math.max(1, 7 - done.length))) h += `<div class="ld commit"><span class="li">${ic('git')}</span><div><div class="lt">${esc(c.message)}</div><div class="lm"><span>baseline</span></div></div><div class="lr"><span>${esc(c.sha)}</span></div></div>`;
-    if (!h) h = `<div class="ld-empty">${ic('git', 'big')}<span>No incidents yet</span></div>`;
+    if (!i && !done.length) h = `<div class="ld-empty"><div class="ld-empty-ic">${ic('shield', 'big')}</div><b>All quiet. No incidents yet.</b><span>Launch a red-team attack (keys <kbd>1</kbd>–<kbd>4</kbd>) and Lazarus will detect it, patch it, prove the fix and ship it. Every healed incident lands here with its MTTR and commit.</span></div>` + h;
     L.innerHTML = h; $('ledger-count').textContent = S.incidents.length + ' healed';
   }
   $('ld-list').addEventListener('click', e => { const r = e.target.closest('.ld[data-r]'); if (r && r.dataset.r) openReport(r.dataset.r); });
@@ -311,5 +313,5 @@
   LZ.on('incident.open', ev => { if (ev.fresh) toast(ic('warn') + 'Incident detected · ' + esc(ev.title), 3800); });
   LZ.on('incident.rolled_back', ev => toast(ic('reset') + 'Rolled back · ' + esc(ev.reason), 4200)); LZ.on('incident.failed', ev => toast(ic('x') + 'Escalated to human · ' + esc(ev.reason), 5000));
   renderAttacks(); renderLedger(); updateBrain(); updateGate(); updatePipe(); applyPhase(); LZ.initCharts();
-  LZ.on('conn', e => { $('conn-banner').hidden = !(e.banner && !e.ok); const c = $('conn-chip'); c.classList.toggle('ok', e.ok); c.classList.toggle('bad', !e.ok); $('conn-text').textContent = e.ok ? 'live' : (S.everConnected ? 'reconnecting' : 'connecting'); });
+  LZ.on('conn', e => { $('conn-banner').hidden = !(e.banner && !e.ok); const c = $('conn-chip'); c.classList.toggle('ok', e.ok); c.classList.toggle('bad', !e.ok); $('conn-text').textContent = e.ok ? 'connected' + (S.transport === 'poll' ? ' · poll' : '') : (S.everConnected ? 'reconnecting' : 'connecting'); });
 })();

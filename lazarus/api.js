@@ -73,7 +73,7 @@ const ring = [];
 bus.on((e) => { ring.push(e); if (ring.length > 900) ring.shift(); });
 function poll(res, since) {
   let events, last = ring.length ? ring[ring.length - 1].id : 0;
-  if (since < 0) events = [{ id: 0, t: Date.now(), type: 'snapshot', ...snapshotPayload() }, ...bus.replay().filter((e) => e.type !== 'snapshot')];
+  if (since < 0) events = [{ id: 0, t: Date.now(), type: 'snapshot', ...snapshotPayload() }, ...ring.filter((e) => e.type === 'metrics').slice(-70), ...bus.replay().filter((e) => e.type !== 'snapshot')];
   else events = ring.filter((e) => e.id > since).slice(-500);
   json(res, 200, { events, last });
 }
@@ -85,6 +85,7 @@ function sse(req, res) {
   res.write('retry: 1500\n\n' + ': ' + ' '.repeat(2048) + '\n\n'); // padding defeats proxy/tunnel buffering
   const write = (evt) => { if (res.writableEnded) return; res.write(`data: ${JSON.stringify(evt)}\n\n`); };
   write({ id: 0, t: Date.now(), type: 'snapshot', ...snapshotPayload() });
+  for (const e of ring.filter((x) => x.type === 'metrics').slice(-70)) write(e); // pre-fill the charts
   for (const e of bus.replay()) if (e.type !== 'snapshot') write(e);
   const off = bus.on((evt) => {
     if (res.writableNeedDrain && (evt.type === 'traffic' || evt.type === 'metrics')) return; // slow client: shed noisy events
@@ -99,6 +100,7 @@ function sse(req, res) {
 function serveStatic(req, res, pathname) {
   let rel;
   try { rel = decodeURIComponent(pathname); } catch (_) { res.writeHead(400); return res.end(); }
+  if (rel === '/war') rel = '/war.html';
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.resolve(cfg.WEB, '.' + rel);
   if (file !== cfg.WEB && !file.startsWith(cfg.WEB + path.sep)) { res.writeHead(404); return res.end('not found'); }

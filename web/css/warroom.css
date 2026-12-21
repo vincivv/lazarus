@@ -128,7 +128,16 @@ body.phase-attack .shop-overlay.armed, .shop-overlay.on { transform: none; }
 .ld .lm { display: flex; gap: 6px; color: var(--mute); font-size: 10.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
 .ld .lr { text-align: right; } .ld .lr b { display: block; font-size: 14px; letter-spacing: -.02em; color: var(--green); } .ld .lr span { font: 10px var(--mono); color: var(--cyan); }
 .ld.commit { grid-template-columns: 26px 1fr auto; cursor: default; } .ld.commit .li { color: var(--cyan); background: rgba(76,201,240,.1); }
-.ld-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--mute); }
+.ld-empty { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; padding: 14px 18px; margin-bottom: 2px; color: var(--mute); border: 1px dashed var(--line2); border-radius: 12px; background: radial-gradient(260px 80px at 50% 0, rgba(var(--accent-rgb), .08), transparent 70%); }
+.ld-empty b { color: var(--text); font-size: 12.5px; } .ld-empty span { font-size: 11px; line-height: 1.45; max-width: 380px; color: var(--dim); } .ld-empty kbd { vertical-align: 1px; }
+.ld-empty-ic { color: var(--accent); animation: breathe 3.2s ease-in-out infinite; } .ld-empty-ic .ico.big { width: 26px; height: 26px; }
+@keyframes breathe { 50% { opacity: .45; transform: scale(.94); } }
+.mode-label { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; height: 24px; padding: 0 11px; border-radius: 999px; font: 600 10.5px var(--mono); letter-spacing: .06em; border: 1px solid var(--line2); color: var(--dim); background: rgba(255,255,255,.03); cursor: help; white-space: nowrap; }
+.mode-label b { color: #c4b2ff; font-weight: 700; } .mode-label.is-live { border-color: rgba(53,242,161,.35); background: rgba(53,242,161,.06); } .mode-label.is-live .ml-live { color: var(--green); }
+.mode-label.is-rec { border-color: rgba(255,176,32,.4); background: rgba(255,176,32,.07); } .mode-label.is-rec b { color: var(--amber); }
+.sepdot { width: 3px; height: 3px; border-radius: 50%; background: var(--mute); }
+.btn-dash { height: 30px; padding: 0 14px; font-size: 12px; letter-spacing: .02em; text-decoration: none; }
+
 
 /* ----- MTTR card ----- */
 .mttr-card { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(5,7,10,.62); backdrop-filter: blur(5px); border-radius: 14px; animation: fade .4s; }

@@ -22,7 +22,7 @@
     mode: 'recorded', model: 'auto', activeSlot: 'blue', health: 'green',
     attacks: [], activeAttacks: {}, blocked: [], stats: { incidentsResolved: 0, avgMttrMs: 0 }, commits: [], incidents: [],
     inc: null, lastResolved: null, healedUntil: 0, phase: 'healthy',
-    metrics: null, series: { p95: [], p50: [], lag: [], heap: [], cache: [], err: [] }, markers: [],
+    metrics: null, series: { p95: [], p50: [], lag: [], heap: [], cache: [], err: [], rps: [] }, markers: [], transport: 'sse',
     tc: { customer: 0, attacker: 0, blocked: 0 },
     llm: { model: null, modelServed: null, tps: null, tokensOut: null, tokensIn: null, ms: null, mode: null, attempt: 0, streaming: false, lastDeltaAt: 0 },
     reports: {}, lastReportId: null,
@@ -59,7 +59,7 @@
       case 'snapshot': {
         Object.assign(S, { mode: ev.mode || S.mode, model: ev.model || S.model, activeSlot: ev.activeSlot || 'blue', health: ev.health || 'green', attacks: ev.attacks || [],
           blocked: ev.blocked || [], stats: ev.stats || S.stats, commits: ev.commits || [], incidents: ev.incidents || [], activeAttacks: {}, markers: [], healedUntil: 0 });
-        S.series = { p95: [], p50: [], lag: [], heap: [], cache: [], err: [] };
+        S.series = { p95: [], p50: [], lag: [], heap: [], cache: [], err: [], rps: [] };
         S.inc = ev.incident ? newInc(ev.incident) : null; if (S.inc) S.inc.fresh = false;
         S.llm.streaming = false;
         break;
@@ -67,7 +67,7 @@
       case 'metrics': {
         S.metrics = ev; S.health = ev.health; S.activeSlot = ev.slot || S.activeSlot; if (ev.blocked) S.blocked = ev.blocked;
         const t = ev.t;
-        pushSeries('p95', t, ev.p95); pushSeries('p50', t, ev.p50); pushSeries('lag', t, ev.lagMs); pushSeries('heap', t, ev.heapMB); pushSeries('cache', t, ev.cacheSize); pushSeries('err', t, ev.errRate);
+        pushSeries('p95', t, ev.p95); pushSeries('p50', t, ev.p50); pushSeries('lag', t, ev.lagMs); pushSeries('heap', t, ev.heapMB); pushSeries('cache', t, ev.cacheSize); pushSeries('err', t, ev.errRate); pushSeries('rps', t, ev.rps);
         break;
       }
       case 'traffic': S.tc[ev.kind === 'attacker' ? 'attacker' : 'customer']++; if (ev.blocked) S.tc.blocked++; break;
@@ -141,7 +141,7 @@
   /* polling fallback: some tunnels/proxies buffer SSE, so if no event arrives soon, poll /api/poll instead */
   let polling = false, pollSince = -1, gotAny = false;
   function startPoll() {
-    if (polling) return; polling = true; try { if (es) es.close(); } catch (e) {}
+    if (polling) return; polling = true; S.transport = 'poll'; try { if (es) es.close(); } catch (e) {}
     const tick = async () => {
       try {
         const r = await fetch(BASE + '/api/poll?since=' + pollSince, { cache: 'no-store' }); const j = await r.json();

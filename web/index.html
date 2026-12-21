@@ -61,7 +61,8 @@
     <a href="#nexus" data-nav="nexus">Nexus</a>
   </nav>
   <div class="nav-right">
-    <span class="chip chip-conn" id="conn-chip" title="Event stream"><i class="dot"></i><span id="conn-text">connecting</span></span>
+    <a class="btn btn-primary btn-dash" href="/war.html" id="dash-link" title="Full-screen dashboard"><svg class="ico"><use href="#i-radar"/></svg>Dashboard</a>
+    <span class="chip chip-conn" id="conn-chip" title="Event stream connection (not the Live/Recorded mode)"><i class="dot"></i><span id="conn-text">connecting</span></span>
     <span class="status-pill" id="status-pill"><i class="pulse-dot"></i><span id="status-text">HEALTHY</span></span>
   </div>
 </header>
@@ -121,8 +122,7 @@
         <div class="attacks" id="attacks"></div>
         <div class="brain" id="brain">
           <span class="brain-k"><svg class="ico"><use href="#i-brain"/></svg>Brain</span>
-          <div class="seg" id="brain-seg"><button data-mode="live">Live</button><button data-mode="recorded">Recorded</button><i class="seg-thumb"></i></div>
-          <span class="brain-model mono" id="brain-model">nexus auto</span>
+          <span class="mode-label" id="mode-label">…</span>
         </div>
       </div>
       <div class="panel shop" id="shop-panel">
