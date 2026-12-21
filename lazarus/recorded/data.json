@@ -1,0 +1,36 @@
+{
+  "category": "data",
+  "attempts": [
+    {
+      "modelServed": "nexus-auto (recorded replay)",
+      "tps": 400,
+      "ttftMs": 540,
+      "analysis": "Orders are being stored with a null total while HTTP stays 200. The charge log lines show upstreamStatus 200 but chargedCents is missing, and the raw upstreamBody has a different shape from the last good charge: the amount now lives under charge.amount.value (with an api_version field) instead of a top-level amount_cents. The payment provider changed its response format.\nsrc/checkout.js reads res.amount_cents directly, gets undefined, and then happily records the order with total NaN/null. Two fixes: read the amount from either response shape, and refuse to record an order unless the charged amount is a finite number equal to the cart total (fail loudly with a 502 rather than silently corrupting data).",
+      "response": {
+        "root_cause": "src/checkout.js reads the charged amount only from res.amount_cents; the provider now returns charge.amount.value, so the amount is undefined and orders are stored without a total.",
+        "summary": "accept both PayGate response shapes and fail the order if the charge cannot be confirmed",
+        "edits": [
+          {
+            "file": "src/checkout.js",
+            "find": "function createCheckout(config) {",
+            "replace": "// Charged amount in cents from either response shape the provider has used (legacy and 2026-12-01).\nfunction chargedAmount(res) {\n  if (res && Number.isFinite(res.amount_cents)) return res.amount_cents;\n  const v = res && res.charge && res.charge.amount && res.charge.amount.value;\n  return Number.isFinite(v) ? v : null;\n}\n\nfunction createCheckout(config) {"
+          },
+          {
+            "file": "src/checkout.js",
+            "find": "    const chargedCents = res.amount_cents;\n",
+            "replace": "    const chargedCents = chargedAmount(res);\n"
+          },
+          {
+            "file": "src/checkout.js",
+            "find": "    const order = {\n      orderId, email, lines: cart.lines, cartCents: cart.totalCents,",
+            "replace": "    // Never record an order whose charge could not be read or does not match the cart.\n    if (!Number.isFinite(chargedCents) || chargedCents !== cart.totalCents) {\n      error('checkout.charge', new Error(`unexpected charge response for ${orderId} (charged=${chargedCents}, cart=${cart.totalCents})`));\n      throw new HttpError(502, 'payment_unavailable', 'The payment could not be confirmed.');\n    }\n\n    const order = {\n      orderId, email, lines: cart.lines, cartCents: cart.totalCents,"
+          }
+        ],
+        "regression_test": {
+          "file": "test/regression-data.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst http = require('node:http');\nconst { createApp } = require('../src/app');\n\nfunction startProvider(shape) {\n  return new Promise((resolve) => {\n    const srv = http.createServer((req, res) => {\n      let raw = '';\n      req.on('data', (c) => { raw += c; });\n      req.on('end', () => {\n        const amount = JSON.parse(raw || '{}').amount_cents;\n        const body = shape === 'v2'\n          ? { id: 'ch_t', status: 'succeeded', api_version: '2026-12-01', charge: { amount: { value: amount, currency: 'USD' } } }\n          : shape === 'v1' ? { id: 'ch_t', status: 'succeeded', amount_cents: amount, currency: 'usd' }\n          : { id: 'ch_t', status: 'succeeded' };\n        res.writeHead(200, { 'content-type': 'application/json' });\n        res.end(JSON.stringify(body));\n      });\n    });\n    srv.listen(0, '127.0.0.1', () => resolve(srv));\n  });\n}\n\nasync function checkout(shape) {\n  const provider = await startProvider(shape);\n  const app = createApp({ slot: 'test', quiet: true, paygateUrl: 'http://127.0.0.1:' + provider.address().port });\n  await new Promise((r) => app.listen(0, '127.0.0.1', r));\n  try {\n    const res = await fetch('http://127.0.0.1:' + app.address().port + '/api/checkout', {\n      method: 'POST', headers: { 'content-type': 'application/json' },\n      body: JSON.stringify({ email: 'a@b.co', items: [{ id: 'p-100', qty: 1 }], card: { last4: '4242', token: 'tok_x' } }),\n    });\n    return { status: res.status, body: await res.json() };\n  } finally { app.close(); provider.close(); }\n}\n\ntest('drifted provider response (charge.amount.value) is read correctly', async () => {\n  const { status, body } = await checkout('v2');\n  assert.equal(status, 200);\n  assert.equal(body.total, 139.97);\n});\n\ntest('legacy provider response still works', async () => {\n  const { status, body } = await checkout('v1');\n  assert.equal(status, 200);\n  assert.equal(body.total, 139.97);\n});\n\ntest('an unreadable charge response fails the order instead of storing a null total', async () => {\n  const { status, body } = await checkout('none');\n  assert.equal(status, 502);\n  assert.equal(body.total, undefined);\n});\n"
+        }
+      }
+    }
+  ]
+}

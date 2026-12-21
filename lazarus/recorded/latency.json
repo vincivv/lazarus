@@ -1,0 +1,53 @@
+{
+  "category": "latency",
+  "note": "Replayed model output. Attempt 1 is a plausible-but-insufficient patch the exploit-replay gate rejects.",
+  "attempts": [
+    {
+      "modelServed": "nexus-auto (recorded replay)",
+      "tps": 420,
+      "ttftMs": 520,
+      "analysis": "The event-loop lag spikes in lockstep with a handful of /api/products?q=... requests whose handler time is 1.4-3 s while every other request is fast, and the offending clients all send long runs of one repeated character followed by a symbol. The request handler is synchronous, so a single slow validation call freezes every other in-flight request.\nThe only per-request work that can scale with input like that is the search-term validation in src/search.js (TERM_PATTERN). Unbounded input is being fed to it, so I will bound the term length before the pattern is evaluated.",
+      "response": {
+        "root_cause": "Search-term validation in src/search.js runs on unbounded user input, so a very long hostile query monopolises the event loop.",
+        "summary": "cap search term length before validation",
+        "edits": [
+          {
+            "file": "src/search.js",
+            "find": "    if (q && !TERM_PATTERN.test(q)) {",
+            "replace": "    if (q && (q.length > 64 || !TERM_PATTERN.test(q))) {"
+          }
+        ],
+        "regression_test": {
+          "file": "test/regression-latency.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nrequire('../src/log').configure({ quiet: true });\nconst { createSearch } = require('../src/search');\n\ntest('very long search terms are rejected immediately', () => {\n  const search = createSearch();\n  const q = 'a'.repeat(120) + '!';\n  const t0 = process.hrtime.bigint();\n  const out = search.run('/api/products?q=' + q, q, '');\n  const ms = Number(process.hrtime.bigint() - t0) / 1e6;\n  assert.equal(out.status, 400);\n  assert.ok(ms < 50, 'validation took ' + ms.toFixed(0) + ' ms');\n});\n\ntest('normal search terms still work', () => {\n  const search = createSearch();\n  const out = search.run('/api/products?q=red%20shoes', 'red shoes', '');\n  assert.equal(out.status, 200);\n  assert.ok(JSON.parse(out.body).count > 0);\n});\n"
+        }
+      }
+    },
+    {
+      "modelServed": "nexus-auto (recorded replay)",
+      "tps": 430,
+      "ttftMs": 540,
+      "analysis": "The first patch was rejected: the replayed attacker inputs are only ~25 characters, well under any sane length cap, and they still stall the event loop. So length is not the root cause, the pattern itself is.\nTERM_PATTERN = /^([a-z0-9]+[ \\-_]?)+$/i nests a quantifier inside a quantifier and both parts can match the same characters (the separator is optional), so a long run of letters followed by one invalid character makes the engine try exponentially many ways to split the run before it gives up (catastrophic backtracking, ReDoS).\nFix: rewrite it so every character has exactly one way to match (alphanumeric runs joined by a mandatory single separator, optional trailing separator). That accepts exactly the same strings in linear time. I also keep a hard length cap as defence in depth, and add a regression test that fails on the old pattern.",
+      "response": {
+        "root_cause": "TERM_PATTERN in src/search.js has a nested, ambiguous quantifier ((x+y?)+) that backtracks exponentially on a long run of letters followed by an invalid character (ReDoS).",
+        "summary": "replace backtracking search-term regex with a linear-time equivalent and cap term length",
+        "edits": [
+          {
+            "file": "src/search.js",
+            "find": "const TERM_PATTERN = /^([a-z0-9]+[ \\-_]?)+$/i;",
+            "replace": "const TERM_PATTERN = /^[a-z0-9]+(?:[ \\-_][a-z0-9]+)*[ \\-_]?$/i; // unambiguous: runs of word characters joined by one separator\nconst MAX_TERM_LENGTH = 80;"
+          },
+          {
+            "file": "src/search.js",
+            "find": "    if (q && !TERM_PATTERN.test(q)) {",
+            "replace": "    if (q && (q.length > MAX_TERM_LENGTH || !TERM_PATTERN.test(q))) {"
+          }
+        ],
+        "regression_test": {
+          "file": "test/regression-latency.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nrequire('../src/log').configure({ quiet: true });\nconst { createSearch } = require('../src/search');\n\nfunction timed(q) {\n  const search = createSearch();\n  const t0 = process.hrtime.bigint();\n  const out = search.run('/api/products?q=' + encodeURIComponent(q), q, '');\n  return { out, ms: Number(process.hrtime.bigint() - t0) / 1e6 };\n}\n\ntest('hostile search terms are rejected in linear time', () => {\n  for (const q of ['a'.repeat(24) + '!', 'x'.repeat(24) + '?', 'ab'.repeat(12) + '#']) {\n    const { out, ms } = timed(q);\n    assert.equal(out.status, 400, 'expected rejection for ' + q);\n    assert.ok(ms < 50, 'validation took ' + ms.toFixed(0) + ' ms for ' + q);\n  }\n});\n\ntest('overlong search terms are rejected', () => {\n  const { out, ms } = timed('a'.repeat(500));\n  assert.equal(out.status, 400);\n  assert.ok(ms < 50);\n});\n\ntest('legitimate search terms still validate', () => {\n  for (const q of ['red shoes', 'usb-c cable', 'cast_iron', 'p-110', 'headphones', 'laptop stand ']) {\n    const { out } = timed(q);\n    assert.equal(out.status, 200, 'expected acceptance for ' + q);\n  }\n});\n"
+        }
+      }
+    }
+  ]
+}

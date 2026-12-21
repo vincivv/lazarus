@@ -1,0 +1,36 @@
+{
+  "category": "memory",
+  "attempts": [
+    {
+      "modelServed": "nexus-auto (recorded replay)",
+      "tps": 410,
+      "ttftMs": 560,
+      "analysis": "Heap and the response-cache entry count grow in lockstep with a few clients sending hundreds of requests per second to /api/products, each with a unique junk query parameter (utm_session=<uuid>). Every one of those URLs is a distinct cache key, every entry holds a large pre-rendered payload, and nothing ever evicts. Memory therefore grows without bound until the container is OOM-killed.\nTwo defects combine in src/search.js: the cache key is the raw request URL (so irrelevant parameters multiply entries), and the cache has no size limit. Fix: key the cache on the normalised query (q + category only) and render the canonical URL, and bound the cache with simple LRU eviction as defence in depth against attackers who vary q itself.",
+      "response": {
+        "root_cause": "The search response cache in src/search.js is keyed by the full request URL (including arbitrary junk parameters) and is never bounded or evicted, so unique URLs grow the heap without limit.",
+        "summary": "key search cache on normalised query and bound it with LRU eviction",
+        "edits": [
+          {
+            "file": "src/search.js",
+            "find": "function createSearch() {\n  // Rendered responses keyed by request URL, so repeated searches are served instantly.\n  const cache = new Map();",
+            "replace": "const MAX_CACHE_ENTRIES = 256;\n\n// Canonical form of a search request: tracking and other unknown parameters are ignored.\nfunction canonicalUrl(q, category) {\n  const parts = [];\n  if (q) parts.push('q=' + encodeURIComponent(q));\n  if (category) parts.push('category=' + encodeURIComponent(category));\n  return '/api/products' + (parts.length ? '?' + parts.join('&') : '');\n}\n\nfunction createSearch() {\n  // Rendered responses keyed by canonical query, so repeated searches are served instantly.\n  const cache = new Map();"
+          },
+          {
+            "file": "src/search.js",
+            "find": "    const cacheKey = url;\n    const hit = cache.get(cacheKey);\n    if (hit) {\n",
+            "replace": "    const cacheKey = canonicalUrl(q, category);\n    const hit = cache.get(cacheKey);\n    if (hit) {\n      cache.delete(cacheKey);\n      cache.set(cacheKey, hit); // refresh recency\n"
+          },
+          {
+            "file": "src/search.js",
+            "find": "html: renderPage(url, q, category, results) });\n    cache.set(cacheKey, { body, count: results.length });",
+            "replace": "html: renderPage(cacheKey, q, category, results) });\n    cache.set(cacheKey, { body, count: results.length });\n    while (cache.size > MAX_CACHE_ENTRIES) cache.delete(cache.keys().next().value); // evict least recently used"
+          }
+        ],
+        "regression_test": {
+          "file": "test/regression-memory.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nrequire('../src/log').configure({ quiet: true });\nconst { createSearch } = require('../src/search');\n\ntest('tracking parameters do not create new cache entries', () => {\n  const search = createSearch();\n  for (let i = 0; i < 400; i++) search.run('/api/products?q=shoes&utm_session=' + i, 'shoes', '');\n  assert.ok(search.size() <= 1, 'cache grew to ' + search.size());\n});\n\ntest('the cache is bounded even when the query itself varies', () => {\n  const search = createSearch();\n  for (let i = 0; i < 1500; i++) search.run('/api/products?q=item' + i, 'item' + i, '');\n  assert.ok(search.size() <= 512, 'cache grew to ' + search.size());\n});\n\ntest('repeat searches return identical results', () => {\n  const search = createSearch();\n  const a = search.run('/api/products?q=red%20shoes', 'red shoes', '');\n  const b = search.run('/api/products?q=red%20shoes&utm_source=mail', 'red shoes', '');\n  assert.equal(a.status, 200);\n  assert.equal(a.body, b.body);\n});\n"
+        }
+      }
+    }
+  ]
+}

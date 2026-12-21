@@ -1,0 +1,26 @@
+{
+  "category": "security",
+  "attempts": [
+    {
+      "modelServed": "nexus-auto (recorded replay)",
+      "tps": 410,
+      "ttftMs": 520,
+      "analysis": "The receipt log lines show resolved paths outside data/receipts (the application root, /etc), reached through ../ sequences in the file parameter, and the requests for the application root were served with HTTP 200: the service is reading and returning files it should never expose, including one that holds credentials.\nsrc/receipts.js builds the path with path.join(dir, file) and reads it without checking where it ended up. join() happily normalises ../ segments out of the directory. Fix: resolve the path and require that the result is a plain file directly inside the receipts directory before touching the filesystem; reject anything else with a 400 and log it without resolving. Defensive: also reject NUL bytes. The leaked secret was already rotated during containment.",
+      "response": {
+        "root_cause": "src/receipts.js joins the user-supplied file name onto the receipts directory without verifying the resolved path stays inside it, allowing ../ traversal to arbitrary files (path traversal / arbitrary file read).",
+        "summary": "confine receipt reads to the receipts directory",
+        "edits": [
+          {
+            "file": "src/receipts.js",
+            "find": "      const resolved = path.join(dir, file);\n",
+            "replace": "      const resolved = path.resolve(dir, String(file));\n      // Only plain files directly inside the receipts directory may be served.\n      if (path.dirname(resolved) !== dir || String(file).includes('\\0')) {\n        log('receipt', { file, resolved: null, status: 400, bytes: 0, client });\n        return resolve({ status: 400, body: JSON.stringify({ error: 'bad_request' }), type: 'application/json' });\n      }\n"
+          }
+        ],
+        "regression_test": {
+          "file": "test/regression-security.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst path = require('node:path');\nrequire('../src/log').configure({ quiet: true });\nconst { createReceipts } = require('../src/receipts');\n\nconst receipts = createReceipts(path.resolve(__dirname, '..'));\n\ntest('directory traversal is rejected', async () => {\n  for (const file of ['../../.env', '../../package.json', '../../../../etc/passwd', '../../src/server.js', '/etc/passwd', 'sub/../../../.env']) {\n    const out = await receipts.read(file, '203.0.113.9');\n    assert.equal(out.status, 400, 'expected 400 for ' + file);\n    assert.ok(!String(out.body).includes('NW_'), 'leaked content for ' + file);\n  }\n});\n\ntest('legitimate receipts are still served', async () => {\n  const out = await receipts.read('receipt-1001.txt', '198.51.100.7');\n  assert.equal(out.status, 200);\n  assert.ok(out.body.length > 20);\n});\n\ntest('missing receipts are still a 404', async () => {\n  const out = await receipts.read('receipt-9999.txt', '198.51.100.7');\n  assert.equal(out.status, 404);\n});\n"
+        }
+      }
+    }
+  ]
+}
