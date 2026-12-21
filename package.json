@@ -1,0 +1,15 @@
+{
+  "name": "lazarus",
+  "version": "1.0.0",
+  "description": "Autonomous on-call engineer: detects, contains, patches, verifies and ships fixes for live production incidents. Built with Fireworks Nexus.",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node lazarus/index.js",
+    "test": "node --test target/test/",
+    "selftest": "node lazarus/selftest.js",
+    "selftest:live": "LAZARUS_MODE=live node lazarus/selftest.js",
+    "dev:ui": "node web/mock-server.js"
+  }
+}

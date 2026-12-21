@@ -1,0 +1,9 @@
+node_modules/
+runtime/
+.env
+*.log
+.DS_Store
+.claude/
+
+# honeytoken inside the demo app (fake values only)
+!target/.env
